@@ -1,0 +1,30 @@
+name: Actualizar perfil
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 01:17 en Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 generar.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publicar en la rama datos (siempre un solo commit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f datos/stats-oscuro.svg ] || exit 0
+          cd datos
+          git init -q -b datos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "datos: contribuciones"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" datos
